@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a16207"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#fff" opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <rect width="600" height="600" fill="url(#dots)"/>
+  <circle cx="300" cy="290" r="160" fill="#fff" opacity="0.08"/>
+  <path d="M180 180 L380 180 L380 460 Q380 480 360 480 L200 480 Q180 480 180 460 Z M380 240 Q450 240 450 320 Q450 400 380 400" fill="#fff" opacity="0.92" transform="translate(0,0)"/>
+  <text x="50%" y="540" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="22" fill="#fff" font-weight="700" letter-spacing="3">MALTÉS</text>
+  <text x="50%" y="565" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="13" fill="#fff" opacity="0.7" letter-spacing="6">MUG</text>
+</svg>

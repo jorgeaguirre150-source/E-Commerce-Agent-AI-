@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#hg)"/>
+  <circle cx="400" cy="380" r="220" fill="#fff" opacity="0.12"/>
+  <circle cx="400" cy="380" r="150" fill="#fff" opacity="0.15"/>
+  <path d="M280 320 q40 -60 120 -60 q80 0 120 60 q30 60 0 140 q-50 80 -120 80 q-70 0 -120 -80 q-30 -80 0 -140 Z" fill="#fff" opacity="0.9"/>
+  <circle cx="350" cy="370" r="14" fill="#1f2937"/>
+  <circle cx="450" cy="370" r="14" fill="#1f2937"/>
+  <ellipse cx="400" cy="430" rx="24" ry="16" fill="#1f2937"/>
+  <text x="50%" y="700" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="36" fill="#fff" font-weight="800" letter-spacing="4">PAWTRAIT CLUB</text>
+  <text x="50%" y="740" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="16" fill="#fff" opacity="0.8" letter-spacing="6">RETRATOS POR RAZA</text>
+</svg>
