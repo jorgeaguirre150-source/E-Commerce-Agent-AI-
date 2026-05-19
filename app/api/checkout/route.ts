@@ -36,13 +36,24 @@ export async function POST(req: Request) {
         unit_amount: p.priceCents,
         product_data: {
           name: p.name,
-          description: `${p.breed} · ${p.type}`,
-          images: [p.imageUrl],
-          metadata: { slug: p.slug, cogs_cents: String(p.cogsCents) },
+          description: `${p.nicheName} · ${p.type}`,
+          images: [p.imageUrl.startsWith("http") ? p.imageUrl : ""].filter(Boolean),
+          metadata: {
+            slug: p.slug,
+            brand_slug: p.brandSlug,
+            cogs_cents: String(p.cogsCents),
+          },
         },
       },
     };
   });
+
+  // The "primary" brand of the order is the brand of the first item. If a
+  // customer somehow mixes brands (rare in practice — the UX nudges single-brand
+  // sessions), the order is tagged with the first item's brand and each
+  // order_item keeps its own brand_slug.
+  const firstSlug = parsed.data.items[0]?.slug;
+  const primaryBrand = firstSlug ? productBySlug(firstSlug)?.brandSlug ?? "pawtrait-club" : "pawtrait-club";
 
   const jar = await cookies();
   const sid = jar.get("pwt_sid")?.value ?? "anon";
@@ -50,7 +61,7 @@ export async function POST(req: Request) {
   let stripe;
   try {
     stripe = assertStripe();
-  } catch (e) {
+  } catch {
     return NextResponse.json(
       { error: "Stripe no configurado. Añade STRIPE_SECRET_KEY en .env.local." },
       { status: 500 },
@@ -87,12 +98,19 @@ export async function POST(req: Request) {
     ],
     metadata: {
       pwt_sid: sid,
+      brand_slug: primaryBrand,
       source: "direct",
     },
     locale: "es",
   });
 
-  recordFunnel({ sessionId: sid, event: "begin_checkout", productSlug: null, valueCents: null });
+  recordFunnel({
+    sessionId: sid,
+    brandSlug: primaryBrand,
+    event: "begin_checkout",
+    productSlug: null,
+    valueCents: null,
+  });
 
   return NextResponse.json({ url: session.url, id: session.id });
 }

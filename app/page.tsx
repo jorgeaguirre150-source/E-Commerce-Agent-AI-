@@ -1,113 +1,127 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Truck, Sparkles, Heart } from "lucide-react";
-import { products } from "@/lib/products";
-import { ProductCard } from "@/components/ProductCard";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { brands } from "@/lib/brands";
+import { productsByBrand } from "@/lib/products";
 
-export default function HomePage() {
-  const featured = products.slice(0, 8);
+const studioName = process.env.NEXT_PUBLIC_STUDIO_NAME ?? "Aguirre Studio";
 
+export const metadata = {
+  title: `${studioName} — Marcas de nicho construidas para escalar`,
+  description:
+    "Laboratorio de micro-marcas digitales. Cada marca opera de forma independiente con su propio diseño, productos y métricas — todas sobre un único motor de e-commerce.",
+};
+
+export default function StudioHomePage() {
   return (
     <div>
-      {/* -------- HERO -------- */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-amber-50 via-white to-zinc-50 dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-28">
-          <div className="flex flex-col justify-center">
-            <span className="inline-flex w-fit items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-              <Sparkles className="h-3 w-3" /> Nuevo · Edición Mayo 2026
-            </span>
-            <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl md:text-6xl">
-              Retratos de tu raza,<br />
-              <span className="text-amber-600">hechos arte.</span>
-            </h1>
-            <p className="mt-5 max-w-lg text-lg text-zinc-600 dark:text-zinc-400">
-              Camisetas, sudaderas, tazas y pósters con diseños exclusivos por raza.
-              Producción bajo demanda en Europa. Sin stock, sin desperdicio, listo en 3-5 días.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/shop"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-              >
-                Ver la tienda <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/shop?breed=border-collie"
-                className="inline-flex items-center justify-center rounded-full border border-zinc-300 px-6 py-3 text-sm font-semibold transition hover:border-zinc-900 dark:border-zinc-700 dark:hover:border-white"
-              >
-                Explorar por raza
-              </Link>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-              <span className="inline-flex items-center gap-1"><Truck className="h-4 w-4" /> Envío UE 3-5 días</span>
-              <span className="inline-flex items-center gap-1"><Heart className="h-4 w-4" /> Diseños únicos</span>
-              <span className="inline-flex items-center gap-1"><Sparkles className="h-4 w-4" /> Garantía 30 días</span>
-            </div>
-          </div>
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl shadow-xl">
-            <Image
-              src="/products/hero.svg"
-              alt="Pawtrait Club retrato de raza"
-              fill
-              priority
-              className="object-cover"
-              unoptimized
-            />
-          </div>
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-zinc-50 via-white to-amber-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 md:py-32">
+          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold text-white dark:bg-white dark:text-zinc-900">
+            <Sparkles className="h-3 w-3" /> {brands.length} marcas activas · {productsTotal()} SKUs
+          </span>
+          <h1 className="mt-4 text-5xl font-bold leading-tight tracking-tight sm:text-6xl md:text-7xl">
+            {studioName}
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
+            Laboratorio de micro-marcas digitales. Cada marca opera con su propio diseño,
+            catálogo y embudo — todas montadas sobre un único motor de e-commerce que
+            permite lanzar una nueva marca en menos de un día.
+          </p>
         </div>
       </section>
 
-      {/* -------- BREEDS QUICK NAV -------- */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <h2 className="mb-6 text-2xl font-bold">Encuentra tu raza</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            { name: "Border Collie", slug: "border-collie" },
-            { name: "Galgo Español", slug: "galgo-espanol" },
-            { name: "Bichón Maltés", slug: "bichon-maltes" },
-            { name: "Schnauzer Mini", slug: "schnauzer-mini" },
-          ].map((b) => (
-            <Link
-              key={b.slug}
-              href={`/shop?breed=${b.slug}`}
-              className="rounded-xl border border-zinc-200 bg-white px-4 py-6 text-center font-medium transition hover:border-amber-600 hover:bg-amber-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-            >
-              {b.name}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* -------- FEATURED PRODUCTS -------- */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="mb-6 flex items-end justify-between">
-          <h2 className="text-2xl font-bold">Más vendidos esta semana</h2>
-          <Link href="/shop" className="text-sm font-medium text-amber-700 hover:underline dark:text-amber-400">
-            Ver todo
+      {/* BRANDS GRID */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mb-8 flex items-end justify-between">
+          <h2 className="text-2xl font-bold tracking-tight">Marcas en cartera</h2>
+          <Link
+            href="/admin"
+            className="text-sm font-medium text-zinc-700 hover:underline dark:text-zinc-300"
+          >
+            Command Center →
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {featured.map((p) => (
-            <ProductCard key={p.slug} product={p} />
-          ))}
+
+        <div className="grid gap-6 md:grid-cols-2">
+          {brands.map((b) => {
+            const skuCount = productsByBrand(b.slug).length;
+            return (
+              <Link
+                key={b.slug}
+                href={`/b/${b.slug}`}
+                className="group relative overflow-hidden rounded-2xl border border-zinc-200 bg-white p-6 transition hover:border-zinc-900 hover:shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-white"
+              >
+                <div className="flex flex-col gap-5 sm:flex-row">
+                  <div
+                    className="relative h-32 w-full flex-shrink-0 overflow-hidden rounded-xl sm:h-32 sm:w-32"
+                    style={{ backgroundColor: b.palette.primaryHex }}
+                  >
+                    <Image
+                      src={b.heroImage}
+                      alt={b.name}
+                      fill
+                      sizes="128px"
+                      className="object-cover opacity-90"
+                      unoptimized
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col">
+                    <div className="text-xs uppercase tracking-widest text-zinc-500">
+                      {skuCount} SKU · {b.niches.length} nichos
+                    </div>
+                    <h3 className="mt-1 text-2xl font-bold">{b.name}</h3>
+                    <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                      {b.tagline}
+                    </p>
+                    <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-zinc-900 dark:text-white">
+                      Visitar tienda <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* -------- WHY -------- */}
-      <section className="bg-zinc-50 py-16 dark:bg-zinc-900">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:grid-cols-3 sm:px-6">
-          {[
-            { title: "Hecho bajo demanda", text: "Cero stock, cero desperdicio. Solo producimos lo que se vende." },
-            { title: "Hecho en Europa", text: "Producción y envío desde la UE. Reduce huella y tiempo de entrega." },
-            { title: "Diseños exclusivos", text: "Arte generado por IA, refinado a mano. No los verás en otra tienda." },
-          ].map((b) => (
-            <div key={b.title} className="rounded-xl bg-white p-6 shadow-sm dark:bg-zinc-950">
-              <h3 className="mb-2 font-semibold">{b.title}</h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">{b.text}</p>
-            </div>
-          ))}
+      {/* WHAT IS IT */}
+      <section className="bg-zinc-50 py-20 dark:bg-zinc-900">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-2xl font-bold tracking-tight">¿Por qué multi-marca?</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                title: "Un motor, infinitas marcas",
+                text: "Catálogo, checkout, tracking y admin compartidos. Lanzar una marca nueva es añadir un fichero de configuración.",
+              },
+              {
+                title: "Métricas separadas o agregadas",
+                text: "El Command Center calcula KPIs por marca o todos juntos. Detecta qué nicho convierte mejor y duplica.",
+              },
+              {
+                title: "Una sola caja",
+                text: "Todas las ventas pasan por la misma cuenta Stripe. Toda la producción por el mismo Printful. Cero overhead.",
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="rounded-xl bg-white p-6 shadow-sm dark:bg-zinc-950"
+              >
+                <h3 className="font-semibold">{card.title}</h3>
+                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  {card.text}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>
   );
+}
+
+function productsTotal(): number {
+  return brands.reduce((s, b) => s + productsByBrand(b.slug).length, 0);
 }

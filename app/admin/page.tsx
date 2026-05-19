@@ -1,26 +1,54 @@
-import { getKpis, revenueLastNDays, trafficSourcesLast30d } from "@/lib/db";
+import { getKpis, revenueLastNDays, trafficSourcesLast30d, brandSummaries } from "@/lib/db";
 import { formatEUR } from "@/lib/utils";
+import { brands, brandBySlug } from "@/lib/brands";
 import { Sparkline } from "@/components/admin/Sparkline";
 import { KPICard } from "@/components/admin/KPICard";
 import { ProgressBar } from "@/components/admin/ProgressBar";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminDashboardPage() {
-  const k = getKpis();
-  const series = revenueLastNDays(14);
-  const sources = trafficSourcesLast30d();
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ brand?: string }>;
+}) {
+  const { brand: brandFilter } = await searchParams;
+  const activeBrand = brandFilter ? brandBySlug(brandFilter) : null;
 
-  const monthGoal = 10_000_00; // 10,000 € in cents — Phase 1 target
+  const k = getKpis(activeBrand?.slug);
+  const series = revenueLastNDays(14, activeBrand?.slug);
+  const sources = trafficSourcesLast30d(activeBrand?.slug);
+  const allBrandStats = brandSummaries();
+
+  const monthGoal = 10_000_00; // 10.000 € objetivo Fase 1
   const monthProgressPct = Math.min(100, (k.revenue_mtd_cents / monthGoal) * 100);
 
   return (
     <div className="space-y-8">
+      {/* Brand filter */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs uppercase tracking-wide text-zinc-500">Vista:</span>
+        <BrandPill href="/admin" active={!activeBrand}>Todas las marcas</BrandPill>
+        {brands.map((b) => (
+          <BrandPill
+            key={b.slug}
+            href={`/admin?brand=${b.slug}`}
+            active={activeBrand?.slug === b.slug}
+            color={b.palette.primaryHex}
+          >
+            {b.name}
+          </BrandPill>
+        ))}
+      </div>
+
       {/* Big number — caja del mes vs objetivo */}
       <section className="rounded-2xl border border-zinc-200 bg-gradient-to-br from-amber-50 to-white p-6 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-950">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <div className="text-xs uppercase tracking-wide text-zinc-500">Facturación del mes (MTD)</div>
+            <div className="text-xs uppercase tracking-wide text-zinc-500">
+              {activeBrand ? `${activeBrand.name} · ` : ""}Facturación del mes (MTD)
+            </div>
             <div className="text-4xl font-bold">{formatEUR(k.revenue_mtd_cents)}</div>
           </div>
           <div className="text-right">
@@ -68,6 +96,46 @@ export default async function AdminDashboardPage() {
         />
       </section>
 
+      {/* Multi-brand comparison (only when viewing aggregated) */}
+      {!activeBrand && allBrandStats.length > 0 && (
+        <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-zinc-500">
+            Comparativa por marca
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {allBrandStats.map((s) => {
+              const b = brandBySlug(s.brand_slug);
+              const name = b?.name ?? s.brand_slug;
+              const color = b?.palette.primaryHex ?? "#71717a";
+              return (
+                <Link
+                  key={s.brand_slug}
+                  href={`/admin?brand=${s.brand_slug}`}
+                  className="block rounded-xl border border-zinc-200 p-4 transition hover:border-zinc-900 dark:border-zinc-800 dark:hover:border-white"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="inline-block h-3 w-3 rounded-full"
+                        style={{ backgroundColor: color }}
+                      />
+                      <span className="font-semibold">{name}</span>
+                    </div>
+                    <span className="text-xs text-zinc-500">{s.orders} pedidos</span>
+                  </div>
+                  <div className="mt-2 text-2xl font-bold tabular-nums">
+                    {formatEUR(s.revenue_cents)}
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    {s.sessions_30d.toLocaleString("es-ES")} sesiones (30d)
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Revenue 14d */}
       <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="mb-3 flex items-center justify-between">
@@ -112,5 +180,31 @@ export default async function AdminDashboardPage() {
         )}
       </section>
     </div>
+  );
+}
+
+function BrandPill({
+  href,
+  active,
+  color,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  color?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={
+        active
+          ? "rounded-full bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-zinc-900"
+          : "rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium hover:border-zinc-900 dark:border-zinc-700 dark:hover:border-white"
+      }
+      style={active && color ? { backgroundColor: color, borderColor: color } : undefined}
+    >
+      {children}
+    </Link>
   );
 }

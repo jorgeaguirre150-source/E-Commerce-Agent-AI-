@@ -12,17 +12,18 @@ export function AddToCartButton({ product }: { product: Product }) {
       onClick={() => {
         add({
           slug: product.slug,
+          brandSlug: product.brandSlug,
           name: product.name,
           priceCents: product.priceCents,
           imageUrl: product.imageUrl,
         });
-        // Fire-and-forget funnel event (the server route handles the session id).
         fetch("/api/track", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             event: "add_to_cart",
             productSlug: product.slug,
+            brandSlug: product.brandSlug,
             valueCents: product.priceCents,
           }),
         }).catch(() => {});

@@ -7,18 +7,6 @@ import type Stripe from "stripe";
 
 export const runtime = "nodejs";
 
-/**
- * Stripe webhook receiver.
- *
- * Local dev: install Stripe CLI and run
- *    stripe listen --forward-to localhost:3000/api/webhooks/stripe
- * The CLI prints a `whsec_...` value — put it in .env.local as STRIPE_WEBHOOK_SECRET.
- *
- * Production: create the endpoint in Stripe dashboard, point it at
- * https://<your-domain>/api/webhooks/stripe and listen on:
- *    - checkout.session.completed
- *    - charge.refunded
- */
 export async function POST(req: Request) {
   if (!stripe) {
     return NextResponse.json({ error: "Stripe not configured" }, { status: 500 });
@@ -47,10 +35,9 @@ export async function POST(req: Request) {
         await handleCheckoutCompleted(event.data.object as Stripe.Checkout.Session);
         break;
       case "charge.refunded":
-        // Future work: mark order refunded + log incident with refund amount.
+        // Future: mark order refunded + log incident with refund amount.
         break;
       default:
-        // Ignore unknown event types — they're fine to no-op.
         break;
     }
     return NextResponse.json({ received: true });
@@ -63,7 +50,6 @@ export async function POST(req: Request) {
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promise<void> {
   if (!stripe) return;
 
-  // Pull line items with the product metadata we stamped at checkout creation.
   const items = await stripe.checkout.sessions.listLineItems(session.id, {
     limit: 100,
     expand: ["data.price.product"],
@@ -74,7 +60,6 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
   const shipping = session.shipping_cost?.amount_total ?? 0;
   const tax = session.total_details?.amount_tax ?? 0;
   const total = session.amount_total ?? 0;
-  // Stripe Europe fee is ~1.4% + 0.25€ for European cards. Stored for transparency.
   const stripeFee = Math.round(total * 0.014) + 25;
 
   const orderLines = items.data.map((li) => {
@@ -84,16 +69,24 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
         ? productObj.metadata
         : {};
     const slug = (meta as Record<string, string>).slug ?? "";
+    const brandFromMeta = (meta as Record<string, string>).brand_slug ?? "";
     const cogsCents = Number((meta as Record<string, string>).cogs_cents ?? "0") || 0;
     const fallback = slug ? productBySlug(slug) : undefined;
     return {
       productSlug: slug,
+      brandSlug: brandFromMeta || fallback?.brandSlug || "pawtrait-club",
       productName: li.description ?? fallback?.name ?? "Producto",
       quantity: li.quantity ?? 1,
       priceCents: li.price?.unit_amount ?? 0,
       cogsCents,
     };
   });
+
+  // Order-level brand = explicit session metadata if present, else the first item's brand.
+  const primaryBrand =
+    (session.metadata?.brand_slug as string | undefined) ||
+    orderLines[0]?.brandSlug ||
+    "pawtrait-club";
 
   insertOrder({
     id: orderId,
@@ -102,6 +95,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
       typeof session.payment_intent === "string"
         ? session.payment_intent
         : session.payment_intent?.id ?? null,
+    brandSlug: primaryBrand,
     email: session.customer_details?.email ?? null,
     name: session.customer_details?.name ?? null,
     country: session.customer_details?.address?.country ?? null,
@@ -116,5 +110,11 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session): Promis
   });
 
   const sid = (session.metadata?.pwt_sid as string) ?? "unknown";
-  recordFunnel({ sessionId: sid, event: "paid", productSlug: null, valueCents: total });
+  recordFunnel({
+    sessionId: sid,
+    brandSlug: primaryBrand,
+    event: "paid",
+    productSlug: null,
+    valueCents: total,
+  });
 }

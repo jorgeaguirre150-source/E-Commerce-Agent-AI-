@@ -4,15 +4,29 @@ import type { NextRequest } from "next/server";
 /**
  * Next.js 16 proxy (replaces the legacy `middleware.ts` convention).
  *
- * - Ensures every visitor has a long-lived `pwt_sid` cookie used by /api/track
- *   to attribute traffic and funnel events.
- * - Injects `x-pathname` so server layouts (notably /admin) know which URL is
- *   being rendered without infinite-looping on `/admin/login`.
+ * Responsibilities:
+ *  1. Inject a long-lived `pwt_sid` cookie for traffic attribution.
+ *  2. Forward `x-pathname` so server layouts can detect the URL (admin gate).
+ *  3. 308 redirect legacy single-brand URLs to the new multi-brand routes
+ *     (`/shop` → `/b/pawtrait-club/shop`).
  */
 export function proxy(req: NextRequest) {
-  const requestHeaders = new Headers(req.headers);
-  requestHeaders.set("x-pathname", req.nextUrl.pathname);
+  const { pathname } = req.nextUrl;
 
+  // Backward-compat redirects: pre-multi-brand URLs.
+  if (pathname === "/shop") {
+    return NextResponse.redirect(new URL("/b/pawtrait-club/shop", req.url), 308);
+  }
+  if (pathname.startsWith("/shop/")) {
+    const rest = pathname.slice("/shop/".length);
+    return NextResponse.redirect(
+      new URL(`/b/pawtrait-club/shop/${rest}`, req.url),
+      308,
+    );
+  }
+
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-pathname", pathname);
   const res = NextResponse.next({ request: { headers: requestHeaders } });
 
   if (!req.cookies.get("pwt_sid")) {

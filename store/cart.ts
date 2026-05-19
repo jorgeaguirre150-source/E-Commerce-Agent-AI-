@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 
 export interface CartLine {
   slug: string;
+  brandSlug: string;
   name: string;
   priceCents: number;
   imageUrl: string;
@@ -57,8 +58,8 @@ export const useCart = create<CartState>()(
         get().lines.reduce((s, l) => s + l.priceCents * l.quantity, 0),
     }),
     {
-      name: "pawtrait-cart-v1",
-      // Don't persist the open/closed drawer state across reloads.
+      // Cache key bumped to v2 because CartLine schema changed (added brandSlug).
+      name: "pawtrait-cart-v2",
       partialize: (s) => ({ lines: s.lines }),
     },
   ),

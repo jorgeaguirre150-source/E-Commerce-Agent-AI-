@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c1410"/>
+      <stop offset="100%" stop-color="#7c5c47"/>
+    </linearGradient>
+    <pattern id="grain" x="0" y="0" width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.4" fill="#f5e9d4" opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <rect width="600" height="600" fill="url(#grain)"/>
+
+  <!-- Center glyph -->
+  <g transform="translate(300,280)"><path d="M-100,-60 L-50,-100 L-20,-100 Q0,-70 20,-100 L50,-100 L100,-60 L120,-20 L80,0 L80,100 L-80,100 L-80,0 L-120,-20 Z" fill="#f5e9d4" opacity="0.9"/></g>
+
+  <text x="50%" y="500" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#f5e9d4" font-style="italic" letter-spacing="2">Espresso Doppio</text>
+  <text x="50%" y="540" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="14" fill="#c19a6b" font-weight="700" letter-spacing="6">TEE</text>
+  <text x="50%" y="570" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="10" fill="#f5e9d4" opacity="0.5" letter-spacing="8">CAFÉ SOLO</text>
+</svg>
