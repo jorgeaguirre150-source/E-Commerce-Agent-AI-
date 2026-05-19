@@ -11,33 +11,25 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const studioName = process.env.NEXT_PUBLIC_STUDIO_NAME ?? "Aguirre Studio";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Pawtrait Club — Retratos de tu raza, hechos arte",
-    template: "%s · Pawtrait Club",
+    default: `${studioName} — Marcas de nicho construidas para escalar`,
+    template: `%s · ${studioName}`,
   },
   description:
-    "Camisetas, sudaderas, tazas y pósters con retratos exclusivos de la raza de tu perro. Diseños únicos generados con IA. Envío UE 3-5 días.",
-  keywords: [
-    "regalo border collie",
-    "camiseta galgo",
-    "taza maltés",
-    "regalo schnauzer",
-    "póster perro raza",
-    "retrato perro personalizado",
-  ],
+    "Laboratorio multi-marca de e-commerce. Producción bajo demanda en Europa.",
   openGraph: {
-    title: "Pawtrait Club — Retratos de tu raza, hechos arte",
-    description:
-      "Camisetas, sudaderas, tazas y pósters con retratos exclusivos por raza. Envío UE 3-5 días.",
+    title: studioName,
+    description: "Laboratorio multi-marca de e-commerce.",
     url: siteUrl,
-    siteName: "Pawtrait Club",
+    siteName: studioName,
     locale: "es_ES",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: "Pawtrait Club" },
+  twitter: { card: "summary_large_image", title: studioName },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
